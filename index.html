@@ -47,6 +47,19 @@ tbody tr:hover td{background:#f2f7ff}
 td.a,th.a{text-align:right;font-variant-numeric:tabular-nums}
 button.tautan{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#1c5cab;cursor:pointer;text-align:left;border-radius:4px}
 button.tautan:hover{text-decoration:underline}
+.atas{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}.atas h2{margin:0}.atas select{width:auto}
+.bolabola{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.bolabola button{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:1px solid var(--garis);border-radius:16px;background:linear-gradient(#fff,#f7f9fd);font:inherit;color:var(--teks);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bolabola button:hover{transform:translateY(-3px);box-shadow:var(--bayang)}
+.bolabola button.aktif{border-color:var(--s1);box-shadow:0 0 0 3px rgba(42,120,214,.25)}
+.bola{position:relative;width:104px;height:104px;border-radius:50%;overflow:hidden;background:#e8eef8;box-shadow:inset 0 -8px 16px rgba(16,27,61,.18),0 8px 18px rgba(37,106,191,.22)}
+.bola i{position:absolute;left:-50%;width:200%;height:200%;top:calc(100% - var(--p));border-radius:43%;background:linear-gradient(#5598e7,#104281 55%);animation:putar 9s linear infinite}
+.bola::after{content:"";position:absolute;left:18px;top:10px;width:38px;height:20px;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-28deg)}
+.bola b{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.94);font-size:16px;z-index:1}
+.urutan{font-size:12px;font-weight:700;color:#1c5cab}
+.bolabola .nama{font-weight:650;font-size:12.5px;line-height:1.3;text-align:center}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bola i{animation:none}}
 .catatan{color:var(--redup);font-size:12px}
 @media (max-width:600px){
 header{padding:28px 16px 68px}
@@ -70,6 +83,8 @@ header{padding:28px 16px 68px}
 </div>
 <h2 id="judul"></h2>
 <div class="ubin" id="ubin"></div>
+<section class="kartu"><div class="atas"><h2>Peringkat capaian antar kabupaten/kota</h2><select id="ukur" aria-label="Ukuran peringkat"><option value="4">Baik ke atas</option><option value="3">Memadai ke atas</option></select></div>
+<p class="catatan" id="ketbola"></p><ol class="bolabola" id="bola"></ol></section>
 <section class="kartu"><h2>Rerata mata pelajaran wajib (skala 200–800)</h2><div class="legenda" id="leg"></div><div id="wajib"></div></section>
 <section class="kartu"><h2>Sebaran kategori capaian</h2><div class="legenda" id="legk"></div><div id="sebaran"></div></section>
 <section class="kartu"><h2>Mata pelajaran pilihan</h2><div class="gulir"><table id="pilihan"></table></div></section>
@@ -135,7 +150,18 @@ function gambar(){
   const baris=Object.entries(g.c).filter(([,v])=>v[0]>=MIN).sort((a,b)=>b[1][0]-a[1][0]);
   $("pilihan").innerHTML=`<tr><th>Mata pelajaran</th><th class="a">Peserta</th><th class="a">Rerata</th>${seri.length>1?'<th class="a">Rerata provinsi</th>':""}</tr>`+
     (baris.map(([m,v])=>`<tr><td>${esc(m)}</td><td class="a">${angka(v[0])}</td><td class="a">${nil(rata(v))}</td>${seri.length>1?`<td class="a">${nil(rata(banding.c[m]))}</td>`:""}</tr>`).join("")||`<tr><td colspan="4" class="catatan">Tidak ada mata pelajaran pilihan dengan peserta ${MIN} atau lebih.</td></tr>`);
+  bola(pilih?pilih.j:j,pilih?"":i);
   tabel(daftar);
+}
+
+function bola(j,i){
+  const dari=+$("ukur").value, semua=[...new Set(SEK.map(s=>s.k))];
+  const skor=semua.map(k=>{const g=gabung(D.filter(s=>cocok(s,j,k,i)));let n=0,c=0;
+    for(const w of g.w){n+=w[0];for(let x=dari;x<6;x++)c+=w[x];}
+    return {k,n,p:n>=MIN?c/n*100:null,r:tiga(g)};}).filter(o=>o.p!=null).sort((a,b)=>b.p-a.p);
+  const aktif=pilih?pilih.k:$("fk").value;
+  $("ketbola").textContent=`Persentase nilai 3 mapel wajib berkategori ${dari===4?"Baik atau Baik - Istimewa":"Memadai atau lebih tinggi"} · ${j||"semua jenjang"}${i?" · "+i:""}. Ketuk bola untuk melihat rinciannya.`;
+  $("bola").innerHTML=skor.map((o,x)=>`<li><button data-k="${esc(o.k)}" class="${o.k===aktif?"aktif":""}" aria-pressed="${o.k===aktif}"><span class="urutan">Peringkat ${x+1}</span><span class="bola" style="--p:${o.p.toFixed(1)}%"><i></i><b>${o.p.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})}%</b></span><span class="nama">${esc(o.k)}</span><span class="catatan">Rerata ${nil(o.r)}</span></button></li>`).join("")||`<li class="catatan">Belum ada data yang cukup.</li>`;
 }
 
 function tabel(daftar){
@@ -155,6 +181,8 @@ $("fs").oninput=e=>{const s=SEK.find(x=>label(x)===e.target.value);if(s)buka(s);
 $("sek").onclick=e=>{const th=e.target.closest("th"),b=e.target.closest("button");
   if(th){const k=th.dataset.k;urut={k,naik:urut.k===k?!urut.naik:k==="n"||k==="j"||k==="k"};gambar();}
   if(b){const s=SEK.find(x=>kunci(x)===b.dataset.s);$("fs").value=label(s);buka(s);scrollTo({top:0,behavior:"smooth"});}};
+$("ukur").onchange=gambar;
+$("bola").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("fk").value=$("fk").value===b.dataset.k?"":b.dataset.k;$("fs").value="";buka(null);};
 window.onhashchange=()=>{dariAlamat();gambar();};
 $("fj").value="SMA-MA";
 dariAlamat();gambar();
