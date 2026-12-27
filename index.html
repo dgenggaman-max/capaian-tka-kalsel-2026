@@ -116,7 +116,7 @@ const cocok=(s,j,k,i)=>(!j||s.j===j)&&(!k||s.k===k)&&(!i||s.i===i);
 
 function isiPilihan(el,nilai,semua){el.innerHTML=`<option value="">${semua}</option>`+nilai.map(v=>`<option>${esc(v)}</option>`).join("");}
 isiPilihan($("fj"),[...new Set(SEK.map(s=>s.j))].sort(),"Semua jenjang");
-isiPilihan($("fk"),[...new Set(SEK.map(s=>s.k))],"Seluruh provinsi");
+isiPilihan($("fk"),[...new Set(SEK.map(s=>s.k))],"Seluruh Kabupaten/Kota");
 isiPilihan($("fi"),[...new Set(SEK.map(s=>s.i))].sort(),"Semua instansi");
 
 function gambar(){
@@ -130,9 +130,9 @@ function gambar(){
           ["Provinsi ("+pilih.j+")",gabung(D.filter(s=>cocok(s,pilih.j,"",""))),"var(--s3)"]];
     $("judul").textContent=label(pilih);
   }else{
-    seri=[[k||"Seluruh provinsi",gabung(D.filter(s=>cocok(s,j,k,i))),"var(--s1)"]];
+    seri=[[k||"Seluruh Kabupaten/Kota",gabung(D.filter(s=>cocok(s,j,k,i))),"var(--s1)"]];
     if(k||i)seri.push(["Provinsi"+(j?" ("+j+")":""),gabung(D.filter(s=>cocok(s,j,"",""))),"var(--s3)"]);
-    $("judul").textContent=[j||"Semua jenjang",k||"Seluruh provinsi",i].filter(Boolean).join(" · ");
+    $("judul").textContent=[j||"Semua jenjang",k||"Seluruh Kabupaten/Kota",i].filter(Boolean).join(" · ");
   }
   const g=seri[0][1];
   $("ubin").innerHTML=[[pilih?"NPSN":"Satuan pendidikan",pilih?esc(pilih.p||"–"):angka(g.sek)],["Peserta di DKHTKA",angka(g.t)],
