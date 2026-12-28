@@ -83,7 +83,7 @@ header{padding:28px 16px 68px}
 </div>
 <h2 id="judul"></h2>
 <div class="ubin" id="ubin"></div>
-<section class="kartu"><div class="atas"><h2>Peringkat capaian antar kabupaten/kota</h2><select id="ukur" aria-label="Ukuran peringkat"><option value="4">Baik ke atas</option><option value="3">Memadai ke atas</option></select></div>
+<section class="kartu"><div class="atas"><h2>Peringkat capaian antar kabupaten/kota</h2><select id="ukur" aria-label="Ukuran peringkat"><option value="4">Baik ke atas</option><option value="3">Memadai ke atas</option><option value="5">Baik - Istimewa saja</option><option value="r">Rerata 3 mapel wajib</option><option value="m0">Rerata Bahasa Indonesia</option><option value="m1">Rerata Bahasa Inggris</option><option value="m2">Rerata Matematika</option></select></div>
 <p class="catatan" id="ketbola"></p><ol class="bolabola" id="bola"></ol></section>
 <section class="kartu"><h2>Rerata mata pelajaran wajib (skala 200–800)</h2><div class="legenda" id="leg"></div><div id="wajib"></div></section>
 <section class="kartu"><h2>Sebaran kategori capaian</h2><div class="legenda" id="legk"></div><div id="sebaran"></div></section>
@@ -155,13 +155,20 @@ function gambar(){
 }
 
 function bola(j,i){
-  const dari=+$("ukur").value, semua=[...new Set(SEK.map(s=>s.k))];
-  const skor=semua.map(k=>{const g=gabung(D.filter(s=>cocok(s,j,k,i)));let n=0,c=0;
-    for(const w of g.w){n+=w[0];for(let x=dari;x<6;x++)c+=w[x];}
-    return {k,n,p:n>=MIN?c/n*100:null,r:tiga(g)};}).filter(o=>o.p!=null).sort((a,b)=>b.p-a.p);
+  const ukur=$("ukur").value, semua=[...new Set(SEK.map(s=>s.k))];
+  const dari=+ukur, persen=!Number.isNaN(dari), mapel=ukur[0]==="m"?+ukur[1]:null;
+  const skor=semua.map(k=>{const g=gabung(D.filter(s=>cocok(s,j,k,i))),r=tiga(g);let p;
+    if(persen){let n=0,c=0;
+      for(const w of g.w){n+=w[0];for(let x=dari;x<6;x++)c+=w[x];}
+      p=n>=MIN?c/n*100:null;
+    }else p=mapel==null?r:rata(g.w[mapel]);
+    return {k,p,r};}).filter(o=>o.p!=null).sort((a,b)=>b.p-a.p);
   const aktif=pilih?pilih.k:$("fk").value;
-  $("ketbola").textContent=`Persentase nilai 3 mapel wajib berkategori ${dari===4?"Baik atau Baik - Istimewa":"Memadai atau lebih tinggi"} · ${j||"semua jenjang"}${i?" · "+i:""}. Ketuk bola untuk melihat rinciannya.`;
-  $("bola").innerHTML=skor.map((o,x)=>`<li><button data-k="${esc(o.k)}" class="${o.k===aktif?"aktif":""}" aria-pressed="${o.k===aktif}"><span class="urutan">Peringkat ${x+1}</span><span class="bola" style="--p:${o.p.toFixed(1)}%"><i></i><b>${o.p.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})}%</b></span><span class="nama">${esc(o.k)}</span><span class="catatan">Rerata ${nil(o.r)}</span></button></li>`).join("")||`<li class="catatan">Belum ada data yang cukup.</li>`;
+  const uraian=persen?`Persentase nilai 3 mapel wajib berkategori ${{3:"Memadai atau lebih tinggi",4:"Baik atau Baik - Istimewa",5:"Baik - Istimewa"}[dari]}`
+    :`Rerata ${mapel==null?"3 mapel wajib":MAPEL[mapel]} (skala 200–800)`;
+  $("ketbola").textContent=`${uraian} · ${j||"semua jenjang"}${i?" · "+i:""}. Ketuk bola untuk melihat rinciannya.`;
+  const isiBola=v=>persen?v.toLocaleString("id-ID",{minimumFractionDigits:1,maximumFractionDigits:1})+"%":nil(v);
+  $("bola").innerHTML=skor.map((o,x)=>`<li><button data-k="${esc(o.k)}" class="${o.k===aktif?"aktif":""}" aria-pressed="${o.k===aktif}"><span class="urutan">Peringkat ${x+1}</span><span class="bola" style="--p:${(persen?o.p:(o.p-200)/6).toFixed(1)}%"><i></i><b>${isiBola(o.p)}</b></span><span class="nama">${esc(o.k)}</span><span class="catatan">Rerata 3 mapel ${nil(o.r)}</span></button></li>`).join("")||`<li class="catatan">Belum ada data yang cukup.</li>`;
 }
 
 function tabel(daftar){
