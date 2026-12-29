@@ -546,7 +546,7 @@ function reset(){
 for(const b of document.querySelectorAll(".reset"))b.onclick=reset;
 sorot();
 // Angka kartu berjalan naik; nilai akhir selalu teks aslinya.
-function hidupkan(wadah){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+function hidupkan(wadah){
   for(const b of wadah.querySelectorAll("b")){const asli=b.textContent,label=b.previousElementSibling;
     if(b.children.length||!/^\d[\d.]*(,\d+)?$/.test(asli)||(label&&label.textContent==="NPSN"))continue;
     const n=+asli.replace(/\./g,"").replace(",","."),d=(asli.split(",")[1]||"").length,mulai=performance.now();
