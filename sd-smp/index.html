@@ -184,6 +184,7 @@ header p b{display:inline-block;background:#fff;color:#0b4fae;font-weight:800;bo
 header .rumah{flex:none;width:118px;height:auto}
 header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padding-top:7px}
 @media (max-width:600px){header{padding:14px 14px 48px}header>div{gap:8px 10px}header img{width:32px;height:45px}header .rumah{width:72px}.judulkop{min-width:0;flex-basis:0}header h1{font-size:19px}header p b{margin-bottom:2px}}
+.pindah{display:flex;gap:4px;background:#fff;border-radius:14px;box-shadow:var(--bayang);padding:5px;margin-bottom:10px}.pindah a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 10px;color:#1c5cab}.pindah a[aria-current]{background:#0b4fae;color:#fff}
 </style>
 <style>
 .pindah{display:flex;gap:4px;background:#fff;border:1px solid #fff;border-radius:14px;box-shadow:var(--bayang);padding:5px;margin-bottom:10px}
@@ -200,6 +201,7 @@ header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padd
 <nav class="pindah" aria-label="Pilih jenjang dashboard"><a href="https://dgenggaman-max.github.io/capaian-tka-kalsel-2026/">SMA/SMK Sederajat</a><a href="./" aria-current="page">SD/SMP Sederajat</a></nav>
 <nav class="tab" id="tab" role="tablist" aria-label="Menu dashboard"></nav>
 <div class="saring">
+<div class="thnpilih">Tahun data<div role="group" aria-label="Tahun data"><button type="button" aria-pressed="true">2026</button></div></div>
 <label>Jenjang<select id="fj"></select></label>
 <label>Kabupaten/Kota<select id="fk"></select></label>
 <label>Instansi<select id="fi"></select></label>
@@ -265,6 +267,9 @@ function grafik(){
     $("judul").textContent=[j,k||"Seluruh Kabupaten/Kota",i].filter(Boolean).join(" · ")+" · TKA 2026";
   }
   const g=seri[0][1];
+  // angka di kop mengikuti saringan yang sedang dipilih
+  const nKab=pilih?1:new Set(SEK.filter(s=>cocok(s,j,k,i)).map(s=>s.k)).size, jj=pilih?pilih.j:j;
+  $("sorot").innerHTML=[[nKab,"kabupaten/kota"],[g.sek,"satuan pendidikan "+jj],[g.t,"peserta di DKHTKA"]].map(([v,n])=>`<li><b>${angka(v)}</b>${esc(n)}</li>`).join("");
   $("ubin").innerHTML=[[pilih?"NPSN":"Satuan pendidikan",pilih?esc(pilih.p||"–"):angka(g.sek)],["Peserta di DKHTKA",angka(g.t)],["Rerata 2 mapel",nil(dua(g))],["Baik ke atas",persen(atasKat(g,4))]]
     .map(([a,b])=>`<div class="kartu"><span>${a}</span><b>${b}</b></div>`).join("");
   $("leg").innerHTML=seri.map(s=>`<span><i style="background:${s[2]}"></i>${esc(s[0])}</span>`).join("");
@@ -359,9 +364,7 @@ function klikTabel(e,id,u,ambil,simpan,ulang){
 $("sek").onclick=e=>klikTabel(e,"sek",urut,()=>terbuka,v=>terbuka=v,tabel);
 $("analisis").onclick=e=>{if(e.target.closest("[data-tutup]")){$("fk").value="";anBuka=null;buka(null);return;}
   klikTabel(e,"as",anUrut,()=>anBuka,v=>anBuka=v,analisis);};
-$("reset").onclick=()=>{for(const id of ["fk","fi","cari"])$(id).value="";$("fj").value="SD-MI";$("ukur").value="4";$("per").value="25";urut={k:"n",naik:true};anUrut={k:"n",naik:true};terbuka=anBuka=null;hal=0;buka(null);};
-$("sorot").innerHTML=[[KAB.length,"kabupaten/kota"],[SEK.length,"satuan pendidikan"],[D.reduce((a,s)=>a+s.t,0),"peserta di DKHTKA"]].map(([v,n])=>`<li><b>${angka(v)}</b>${n}</li>`).join("");
-halaman("beranda");gambar();
+$("reset").onclick=()=>{for(const id of ["fk","fi","cari"])$(id).value="";$("fj").value="SD-MI";$("ukur").value="4";$("per").value="25";urut={k:"n",naik:true};anUrut={k:"n",naik:true};terbuka=anBuka=null;hal=0;buka(null);};halaman("beranda");gambar();
 </script>
 </body>
 </html>
