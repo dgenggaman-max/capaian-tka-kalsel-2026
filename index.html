@@ -184,6 +184,7 @@ header p b{display:inline-block;background:#fff;color:#0b4fae;font-weight:800;bo
 header .rumah{flex:none;width:118px;height:auto}
 header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padding-top:7px}
 @media (max-width:600px){header{padding:14px 14px 48px}header>div{gap:8px 10px}header img{width:32px;height:45px}header .rumah{width:72px}.judulkop{min-width:0;flex-basis:0}header h1{font-size:19px}header p b{margin-bottom:2px}}
+.pindah{display:flex;gap:4px;background:#fff;border-radius:14px;box-shadow:var(--bayang);padding:5px;margin-bottom:10px}.pindah a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 10px;color:#1c5cab}.pindah a[aria-current]{background:#0b4fae;color:#fff}
 </style>
 </head>
 <body>
@@ -192,6 +193,7 @@ header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padd
 <p><b>Hasil TKA <span class="thn">2026</span></b> Olahan data, bukan pengumuman resmi</p></div>
 <ul class="sorot" id="sorot"></ul><svg class='rumah' viewBox='0 0 320 150' role='img' aria-label='Rumah adat Banjar Bubungan Tinggi'><g fill='#fff'><path d='M160 6l46 82h-92z'/><path d='M10 108l70-34 40 14h80l40-14 70 34z'/><path d='M44 108h232v20H44z'/></g><g stroke='#fff' stroke-width='4' fill='none'><path d='M160 6l-12-6M160 6l12-6'/><path d='M58 128v20M96 128v20M134 128v20M186 128v20M224 128v20M262 128v20'/></g><g fill='#0b4fae'><path d='M150 108h20v20h-20zM72 112h16v10H72zM104 112h16v10h-16zM200 112h16v10h-16zM232 112h16v10h-16z'/></g></svg></div></header>
 <main>
+<nav class="pindah" aria-label="Pilih jenjang dashboard"><a href="./" aria-current="page">SMA/SMK Sederajat</a><a href="sd-smp/">SD/SMP Sederajat</a></nav>
 <nav class="tab" id="tab" role="tablist" aria-label="Menu dashboard"></nav>
 <div class="saring" id="saring">
 <div class="thnpilih">Tahun data<div role="group" aria-label="Tahun data"><button type="button" data-th="2025" aria-pressed="false">2025</button><button type="button" data-th="2026" aria-pressed="true">2026</button></div></div>
