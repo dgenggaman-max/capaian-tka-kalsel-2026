@@ -364,7 +364,17 @@ function klikTabel(e,id,u,ambil,simpan,ulang){
 $("sek").onclick=e=>klikTabel(e,"sek",urut,()=>terbuka,v=>terbuka=v,tabel);
 $("analisis").onclick=e=>{if(e.target.closest("[data-tutup]")){$("fk").value="";anBuka=null;buka(null);return;}
   klikTabel(e,"as",anUrut,()=>anBuka,v=>anBuka=v,analisis);};
-$("reset").onclick=()=>{for(const id of ["fk","fi","cari"])$(id).value="";$("fj").value="SD-MI";$("ukur").value="4";$("per").value="25";urut={k:"n",naik:true};anUrut={k:"n",naik:true};terbuka=anBuka=null;hal=0;buka(null);};halaman("beranda");gambar();
+$("reset").onclick=()=>{for(const id of ["fk","fi","cari"])$(id).value="";$("fj").value="SD-MI";$("ukur").value="4";$("per").value="25";urut={k:"n",naik:true};anUrut={k:"n",naik:true};terbuka=anBuka=null;hal=0;buka(null);};// Angka berjalan naik seperti dashboard SMA; nilai akhir selalu teks aslinya.
+// Sengaja tetap bergerak walau perangkat meminta kurangi gerak (permintaan pemilik halaman; hanya 0,7 detik).
+function hidupkan(wadah){
+  for(const b of wadah.querySelectorAll("b,dd,.batang>span:last-child")){const asli=b.textContent,label=b.previousElementSibling,cocokAngka=asli.match(/^(\d[\d.]*(?:,\d+)?)(%?)$/);
+    if(b.children.length||!cocokAngka||(label&&label.textContent==="NPSN"))continue;
+    const n=+cocokAngka[1].replace(/\./g,"").replace(",","."),d=(cocokAngka[1].split(",")[1]||"").length,mulai=performance.now();
+    const langkah=w=>{if(!b.dataset.jalan)return;const q=Math.min(1,(w-mulai)/700);
+      b.textContent=q<1?(n*(1-Math.pow(1-q,3))).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d})+cocokAngka[2]:asli;if(q<1)requestAnimationFrame(langkah);};
+    b.dataset.jalan=1;requestAnimationFrame(langkah);setTimeout(()=>{delete b.dataset.jalan;b.textContent=asli;},900);}}
+for(const id of ["sorot","ubin","rerata","bola","analisis"]){new MutationObserver(()=>hidupkan($(id))).observe($(id),{childList:true});}
+halaman("beranda");gambar();
 </script>
 </body>
 </html>
