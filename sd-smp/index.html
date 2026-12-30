@@ -185,11 +185,18 @@ header .rumah{flex:none;width:118px;height:auto}
 header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padding-top:7px}
 @media (max-width:600px){header{padding:14px 14px 48px}header>div{gap:8px 10px}header img{width:32px;height:45px}header .rumah{width:72px}.judulkop{min-width:0;flex-basis:0}header h1{font-size:19px}header p b{margin-bottom:2px}}
 .pindah{display:flex;gap:4px;background:#fff;border-radius:14px;box-shadow:var(--bayang);padding:5px;margin-bottom:10px}.pindah a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 10px;color:#1c5cab}.pindah a[aria-current]{background:#0b4fae;color:#fff}
+/* warna kategori capaian dipertegas: Kurang, Memadai, Baik, Baik - Istimewa */
+:root{--k0:#d92d2d;--k1:#f5a300;--k2:#12945a;--k3:#1250c4}
+.tumpuk{height:20px}
+@media (max-width:600px){#tbatas{font-size:12px;width:100%;min-width:0}#tbatas th,#tbatas td{padding:8px 5px;white-space:normal}}
 </style>
 <style>
 .pindah{display:flex;gap:4px;background:#fff;border:1px solid #fff;border-radius:14px;box-shadow:var(--bayang);padding:5px;margin-bottom:10px}
 .pindah a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 10px;color:#1c5cab}
 .pindah a[aria-current]{background:#0b4fae;color:#fff}
+/* warna kategori capaian dipertegas: Kurang, Memadai, Baik, Baik - Istimewa */
+:root{--k0:#d92d2d;--k1:#f5a300;--k2:#12945a;--k3:#1250c4}
+.tumpuk{height:20px}
 </style>
 </head>
 <body>
@@ -211,8 +218,8 @@ header .sorot{width:100%;order:1;border-top:1px solid rgba(255,255,255,.22);padd
 <section data-hal="beranda">
 <h2 id="judul"></h2>
 <div class="ubin" id="ubin"></div>
-<section class="kartu"><h2><span>Rerata mata pelajaran (skala 0–100)</span></h2><div class="legenda" id="leg"></div><div id="rerata"></div></section>
-<section class="kartu"><h2>Sebaran kategori capaian</h2><div class="legenda" id="legk"></div><div id="sebaran"></div></section>
+<section class="kartu"><h2><span>Rerata mata pelajaran (skala 0–100)</span></h2><div class="legenda" id="leg"></div><div id="rerata"></div><p class="catatan" id="simpul"></p></section>
+<section class="kartu"><h2>Sebaran kategori capaian</h2><div class="legenda" id="legk"></div><div id="sebaran"></div><div class="gulir"><table><caption class="catatan" style="text-align:left;padding:10px 12px">Cara membaca: batas nilai tiap kategori (skala 0–100, disimpulkan dari data DKHTKA, bukan ketetapan resmi). Batas kedua mata pelajaran berbeda.</caption><tr><th>Kategori</th><th>Matematika</th><th>Bahasa Indonesia</th></tr><tr><td>Kurang</td><td>0 – 30</td><td>0 – 46,67</td></tr><tr><td>Memadai</td><td>33,33 – 53,33</td><td>50 – 73,33</td></tr><tr><td>Baik</td><td>56,67 – 93,33</td><td>76,67 – 93,33</td></tr><tr><td>Baik - Istimewa</td><td>96,67 – 100</td><td>96,67 – 100</td></tr></table></div></section>
 </section>
 <section data-hal="wilayah" hidden>
 <section class="kartu"><div class="atas"><h2>Peringkat antar kabupaten/kota</h2><select id="ukur" aria-label="Ukuran peringkat"><option value="r">Rerata 2 mapel</option><option value="4">Baik ke atas</option><option value="3">Memadai ke atas</option><option value="5">Baik - Istimewa saja</option><option value="m0">Rerata Matematika</option><option value="m1">Rerata Bahasa Indonesia</option></select></div>
@@ -241,7 +248,7 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const angka=n=>n.toLocaleString("id-ID");
 const nil=v=>v==null?"–":v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2});
-const persen=v=>v==null?"–":v.toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
+const persen=v=>v==null?"–":v>0&&v<0.05?"<0,1%":v.toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
 const SEK=D.filter(s=>s.n), KAB=[...new Set(SEK.map(s=>s.k))];
 const kunci=s=>s.k+"|"+s.j+"|"+(s.p||s.n);
 const label=s=>s.n+" · "+s.k+(s.p?" · "+s.p:"");
@@ -291,6 +298,8 @@ function grafik(){
   $("leg").innerHTML=seri.map(s=>`<span><i style="background:${s[2]}"></i>${esc(s[0])}</span>`).join("");
   $("rerata").innerHTML=MAPEL.map((m,x)=>`<div class="mapel"><div>${m}</div>`+seri.map(([nama,h,warna])=>{const r=rm(h,x);
     return `<div class="batang" title="${esc(nama)}: ${nil(r)}"><span>${esc(nama)}</span><div class="rel"><div style="width:${r??0}%;background:${warna}"></div></div><span>${nil(r)}</span></div>`;}).join("")+`</div>`).join("");
+  const [mt,bi]=[0,1].map(x=>rm(g,x)), d=mt==null||bi==null?null:bulat(bi)-bulat(mt);
+  $("simpul").textContent=d==null?"":"Kesimpulan ("+(pilih?pilih.j:j)+", "+seri[0][0]+(!pilih&&i?", "+i:"")+"): "+(Math.abs(d)<0.005?"rerata Matematika sama dengan Bahasa Indonesia.":"rerata Matematika "+nil(Math.abs(d))+" poin "+(d>0?"lebih rendah":"lebih tinggi")+" daripada Bahasa Indonesia.");
   $("legk").innerHTML=KAT.map((n,x)=>`<span><i style="background:var(--k${x})"></i>${n}</span>`).join("");
   $("sebaran").innerHTML=MAPEL.map((m,x)=>`<div class="mapel"><div>${m}</div>`+seri.map(([nama,h])=>{const w=h.w[x];
     if(w[0]<MIN)return `<div class="batang"><span>${esc(nama)}</span><span class="catatan">peserta kurang dari ${MIN}, angka tidak ditampilkan</span></div>`;
